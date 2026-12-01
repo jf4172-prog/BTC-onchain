@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BTC Valuation Analytics</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="valuation.css">
+</head>
+<body>
+  <main class="valuation-page">
+    <nav class="site-nav" aria-label="Analytics navigation"><a href="index.html">URPD Analytics</a><a href="etf.html">ETF Analytics</a><a class="active" href="valuation.html">Valuation Analytics</a></nav>
+    <header class="valuation-header"><div><h1>Valuation Analytics <span>| 估值分析</span></h1><p>Data Source: Glassnode · Daily observations</p></div></header>
+    <div class="valuation-meta"><span id="valuationRetrieved">数据获取时间 —</span><span id="valuationCoverage">数据覆盖 —</span></div>
+    <section class="latest-metrics" aria-label="Latest valuation metrics">
+      <article><small>STH Realized Price | 短期持有者成本价</small><strong id="latestRealized">—</strong><span id="latestRealizedDate">观察日期 —</span></article>
+      <article><small>STH-MVRV | 短期持有者 MVRV</small><strong id="latestMvrv">—</strong><span id="latestMvrvDate">观察日期 —</span><em id="latestMvrvState"></em></article>
+    </section>
+    <section class="valuation-chart-section" aria-labelledby="valuationChartTitle">
+      <div class="valuation-chart-heading"><div><h2 id="valuationChartTitle">STH Valuation History <span>| 短期持有者估值走势</span></h2><p>STH-MVRV = 同日 BTC Price ÷ STH Realized Price</p></div><div class="range-picker"><label>From<input id="valuationStart" type="date"></label><span>—</span><label>To<input id="valuationEnd" type="date"></label></div></div>
+      <div id="valuationLegend" class="valuation-legend" aria-label="Chart series toggles">
+        <button type="button" data-series="price"><i class="price-key"></i>BTC Price</button>
+        <button type="button" data-series="realized"><i class="realized-key"></i>STH Realized Price</button>
+        <button type="button" data-series="mvrv"><i class="mvrv-key"></i>STH-MVRV</button>
+        <button type="button" data-series="reference"><i class="reference-key"></i>STH-MVRV = 1</button>
+      </div>
+      <p id="valuationEmpty" class="valuation-empty" hidden>所选时间区间没有可展示的匹配数据。</p>
+      <div id="valuationChartWrap"><svg id="valuationChart" role="img" aria-label="BTC short-term holder valuation history"></svg><div id="valuationTooltip"></div></div>
+    </section>
+  </main>
+  <script src="valuation-data.js"></script>
+  <script src="valuation-core.js"></script>
+  <script src="valuation-app.js"></script>
+</body>
+</html>

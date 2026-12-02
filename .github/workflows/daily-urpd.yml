@@ -115,15 +115,23 @@ jobs:
           sleep 20
           python scripts/update_supply_demand_data.py
 
+      - name: Fetch and merge Strategy history
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          SOSO_API_KEY: ${{ secrets.SOSO_API_KEY }}
+          SOSOVALUE_API_KEY: ${{ secrets.SOSOVALUE_API_KEY }}
+        run: python scripts/update_strategy_data.py
+
       - name: Commit updated data
         if: github.event_name != 'push'
         run: |
-          if git diff --quiet -- utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js supply-demand-data.json supply-demand-data.js; then
+          if git diff --quiet -- utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js supply-demand-data.json supply-demand-data.js strategy-data.json strategy-data.js; then
             echo "No data changes to commit"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js supply-demand-data.json supply-demand-data.js
+            git add utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js supply-demand-data.json supply-demand-data.js strategy-data.json strategy-data.js
             git commit -m "Update daily on-chain data"
             if ! git push; then
               echo "::warning::Data commit push was skipped because main advanced concurrently; deployment will continue with the freshly fetched artifact."

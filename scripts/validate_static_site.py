@@ -28,4 +28,12 @@ if not {'etf_balance','treasury_balance','issuance'}.issubset(supply_demand.get(
     raise SystemExit('Supply-demand data schema is incomplete')
 if 'window.SUPPLY_DEMAND_DATA=' not in (root/'supply-demand-data.js').read_text(encoding='utf-8'):
     raise SystemExit('Supply-demand browser data wrapper is invalid')
+strategy=json.loads((root/'strategy-data.json').read_text(encoding='utf-8'))
+if not isinstance(strategy.get('records'),list) or not strategy.get('coverage',{}).get('start'):
+    raise SystemExit('Strategy data schema is incomplete')
+required_strategy_fields={'date','btc_acq','btc_holding'}
+if any(not required_strategy_fields.issubset(row) for row in strategy['records']):
+    raise SystemExit('Strategy purchase record schema is incomplete')
+if 'window.STRATEGY_DATA=' not in (root/'strategy-data.js').read_text(encoding='utf-8'):
+    raise SystemExit('Strategy browser data wrapper is invalid')
 print('Static production validation passed: all four pages and data bundles')

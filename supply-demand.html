@@ -18,5 +18,14 @@
     <p id="sdChartEmpty" class="sd-empty" hidden>所选区间没有完整的同步数据点。</p>
     <div id="sdChartWrap"><svg id="sdChart" role="img" aria-label="BTC supply and demand breakdown"></svg><div id="sdTooltip"></div></div>
   </section>
+  <section class="strategy-section" aria-labelledby="strategyTitle">
+    <div class="strategy-heading"><div><h2 id="strategyTitle">Strategy Accumulation <span>| Strategy 比特币增持情况</span></h2><p>SoSoValue reported purchase history · Strategy is already included in aggregate Treasury and is not added again to Net Absorption.</p></div><div id="strategyAggregation" class="sd-aggregation"><button class="active" data-strategy-mode="events">Purchase Events</button><button data-strategy-mode="weekly">Weekly</button><button data-strategy-mode="monthly">Monthly</button></div></div>
+    <p id="strategyWarning" class="sd-warning" hidden></p>
+    <div class="strategy-kpis"><article><small>BTC Purchased | Strategy BTC 买入量</small><strong id="strategyPurchased">N/A</strong><span id="strategyPurchasedNote">所选区间报告买入量</span></article><article><small>Total BTC Holdings | Strategy BTC 总持仓</small><strong id="strategyHoldings">N/A</strong><span id="strategyHoldingsDate">报告日期 —</span></article></div>
+    <div class="strategy-chart-heading"><h3>Strategy BTC Purchases &amp; Holdings <span>| Strategy 买入与持仓走势</span></h3><div class="strategy-legend"><button data-strategy-series="purchases"><i class="strategy-purchase-key"></i>BTC Purchased</button><button data-strategy-series="holdings"><i class="strategy-holdings-key"></i>Total BTC Holdings</button></div></div>
+    <p id="strategyEmpty" class="sd-empty" hidden>所选区间没有可展示的 Strategy 披露记录。</p>
+    <div id="strategyChartWrap"><svg id="strategyChart" role="img" aria-label="Strategy Bitcoin purchases and holdings"></svg><div id="strategyTooltip"></div></div>
+    <p class="strategy-note">日期为 SoSoValue 标注的 purchase date；披露可能汇总一个购买期间，不应解释为全部交易在单日执行。持仓折线在报告点之间仅表示最后已知报告值。</p>
+  </section>
   <footer class="sd-method"><b>Methodology</b><span>Net Absorption 是 ETF 与企业财库报告持仓变化相对新增发行量的有限代理，不代表全市场净买入或资金流。企业财库数据来自公开披露，变动日期不等同于交易日期；Issuance 是新增供应，不代表矿工卖出。公司财库与美国现货 ETF 属于独立报告类别，当前未发现产品级重复，但覆盖范围变化仍可能造成历史修订。</span></footer>
-</main><script src="supply-demand-data.js"></script><script src="supply-demand-core.js"></script><script src="supply-demand-app.js"></script></body></html>
+</main><script src="supply-demand-data.js"></script><script src="strategy-data.js"></script><script src="supply-demand-core.js"></script><script src="strategy-core.js"></script><script src="supply-demand-app.js"></script><script src="strategy-app.js"></script></body></html>

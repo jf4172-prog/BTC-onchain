@@ -18,6 +18,23 @@
     <p id="sdChartEmpty" class="sd-empty" hidden>所选区间没有完整的同步数据点。</p>
     <div id="sdChartWrap"><svg id="sdChart" role="img" aria-label="BTC supply and demand breakdown"></svg><div id="sdTooltip"></div></div>
   </section>
+  <section class="institutional-section" aria-labelledby="institutionalTitle">
+    <div class="institutional-heading"><h2 id="institutionalTitle">Institutional BTC Holdings <span>| 机构 BTC 持仓规模</span></h2><p>Glassnode directly reported BTC and USD balances · values follow the selected Supply &amp; Demand end date.</p></div>
+    <div class="institutional-cards">
+      <article class="institutional-card etf-card">
+        <header><h3>US Spot ETF <span>| 美国现货 ETF</span></h3><time id="institutionalEtfDate">数据日期 —</time></header>
+        <small>Total BTC Balance</small><strong id="institutionalEtfBtc">N/A</strong>
+        <div class="institutional-secondary"><div><small>USD Balance</small><b id="institutionalEtfUsd">N/A</b></div><div><small>% of Circulating Supply</small><b id="institutionalEtfShare">N/A</b></div></div>
+        <div class="institutional-progress" aria-hidden="true"><i id="institutionalEtfProgress"></i></div><p id="institutionalEtfNote">等待同步数据</p>
+      </article>
+      <article class="institutional-card treasury-card">
+        <header><h3>Corporate Treasury <span>| 企业 BTC 财库</span></h3><time id="institutionalTreasuryDate">数据日期 —</time></header>
+        <small>Total BTC Balance</small><strong id="institutionalTreasuryBtc">N/A</strong>
+        <div class="institutional-secondary"><div><small>USD Balance</small><b id="institutionalTreasuryUsd">N/A</b></div><div><small>% of Circulating Supply</small><b id="institutionalTreasuryShare">N/A</b></div></div>
+        <div class="institutional-progress" aria-hidden="true"><i id="institutionalTreasuryProgress"></i></div><p id="institutionalTreasuryNote">等待同步数据</p>
+      </article>
+    </div>
+  </section>
   <section class="strategy-section" aria-labelledby="strategyTitle">
     <div class="strategy-heading"><div><h2 id="strategyTitle">Strategy Accumulation <span>| Strategy 比特币增持情况</span></h2><p>SoSoValue reported purchase history · Strategy is already included in aggregate Treasury and is not added again to Net Absorption.</p></div><div id="strategyAggregation" class="sd-aggregation"><button data-strategy-mode="events">Purchase Events</button><button data-strategy-mode="weekly">Weekly</button><button class="active" data-strategy-mode="monthly">Monthly</button></div></div>
     <div class="strategy-range-controls" aria-label="Strategy date range">

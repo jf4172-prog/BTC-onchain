@@ -14,5 +14,19 @@
   function periodMetrics(data,startDate,endDate){const m=maps(data),common=commonDates(m),baseline=[...common].reverse().find(d=>d<startDate),end=[...common].reverse().find(d=>d<=endDate),result=calculateBetween(m,baseline,end);return{...result,requestedStart:startDate,requestedEnd:endDate,availableStart:common[0]||null,availableEnd:common.at(-1)||null}}
   function rollingSeries(data,startDate,endDate,days){const m=maps(data),common=commonDates(m),rows=[];common.filter(date=>date>=startDate&&date<=endDate).forEach(end=>{const baseline=addDays(end,-days),result=calculateBetween(m,baseline,end);rows.push({...result,date:end,windowStart:addDays(baseline,1),windowEnd:end,days})});return rows}
   function domain(rows,visible){const values=[0];rows.filter(r=>r.valid).forEach(r=>{if(visible.etf)values.push(r.etfChange);if(visible.treasury)values.push(r.treasuryChange);if(visible.issuance)values.push(-r.issuance);if(visible.net)values.push(r.netAbsorption)});let min=Math.min(...values),max=Math.max(...values),span=max-min||1,pad=span*.1;return[min-pad,max+pad]}
-  return{addDays,daysBetween,maps,commonDates,issuanceSum,calculateBetween,periodMetrics,rollingSeries,domain};
+  function valueMap(rows,field,complete=false){return new Map(ordered(rows).filter(row=>(!complete||row.complete)&&finite(row[field])).map(row=>[row.date,Number(row[field])]))}
+  function institutionalCategory(nativeRows,usdRows,supplyRows,endDate,nativeField,complete=false){
+    const native=valueMap(nativeRows,nativeField,complete),usd=valueMap(usdRows,'balance_usd',complete),supply=valueMap(supplyRows,'supply_btc');
+    const date=[...native.keys()].filter(key=>key<=endDate&&usd.has(key)&&supply.has(key)).sort().at(-1);
+    if(!date)return{valid:false,date:null,btc:null,usd:null,supply:null,share:null};
+    const btc=native.get(date),usdBalance=usd.get(date),supplyBtc=supply.get(date);
+    return{valid:true,date,btc,usd:usdBalance,supply:supplyBtc,share:btc/supplyBtc*100};
+  }
+  function institutionalHoldings(data,endDate){
+    return{
+      etf:institutionalCategory(data.etf_balance,data.etf_balance_usd,data.circulating_supply,endDate,'balance_btc',true),
+      treasury:institutionalCategory(data.treasury_balance,data.treasury_balance_usd,data.circulating_supply,endDate,'balance_btc',false),
+    };
+  }
+  return{addDays,daysBetween,maps,commonDates,issuanceSum,calculateBetween,periodMetrics,rollingSeries,domain,valueMap,institutionalCategory,institutionalHoldings};
 });

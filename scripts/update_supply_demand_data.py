@@ -31,6 +31,13 @@ def write_atomic(path: Path, text: str) -> None:
         temp_path = Path(handle.name)
     temp_path.replace(path)
 
+def optional_fetch(metric: str, currency: str | None, label: str) -> list[dict]:
+    try:
+        return glassnode.fetch(metric, currency)
+    except Exception as error:
+        print(f"{label} update skipped ({type(error).__name__}); preserving archived series", flush=True)
+        return []
+
 
 def main() -> None:
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
@@ -45,6 +52,16 @@ def main() -> None:
         for row in etf_payload.get("datasets", {}).get("btc_holdings", [])
         if row.get("complete") and isinstance(row.get("total"), (int, float))
     ]
+    etf_usd_rows = [
+        {
+            "date": row["date"],
+            "timestamp": int(dt.datetime.fromisoformat(f'{row["date"]}T00:00:00+00:00').timestamp()),
+            "balance_usd": row["total"],
+            "complete": True,
+        }
+        for row in etf_payload.get("datasets", {}).get("usd_balances", [])
+        if row.get("complete") and isinstance(row.get("total"), (int, float))
+    ]
 
     treasury_raw = glassnode.fetch("treasuries/balance_companies", "native")
     treasury_rows = []
@@ -55,11 +72,28 @@ def main() -> None:
             treasury_rows.append({"date": glassnode.iso_date(int(row["t"])), "timestamp": int(row["t"]), "balance_btc": aggregated})
 
     time.sleep(glassnode.REQUEST_SPACING_SECONDS)
+    treasury_usd_raw = optional_fetch("treasuries/balance_companies", "usd", "Treasury USD")
+    treasury_usd_rows = []
+    for row in treasury_usd_raw:
+        values = row.get("o")
+        aggregated = values.get("aggregated") if isinstance(values, dict) else None
+        if isinstance(aggregated, (int, float)) and aggregated >= 0:
+            treasury_usd_rows.append({"date": glassnode.iso_date(int(row["t"])), "timestamp": int(row["t"]), "balance_usd": aggregated})
+
+    time.sleep(glassnode.REQUEST_SPACING_SECONDS)
     issuance_raw = glassnode.fetch("supply/issued", "native")
     issuance_rows = [
         {"date": glassnode.iso_date(int(row["t"])), "timestamp": int(row["t"]), "issuance_btc": row["v"]}
         for row in issuance_raw
         if isinstance(row.get("v"), (int, float)) and row["v"] >= 0
+    ]
+
+    time.sleep(glassnode.REQUEST_SPACING_SECONDS)
+    supply_raw = optional_fetch("supply/current", None, "Circulating supply")
+    circulating_supply_rows = [
+        {"date": glassnode.iso_date(int(row["t"])), "timestamp": int(row["t"]), "supply_btc": row["v"]}
+        for row in supply_raw
+        if isinstance(row.get("v"), (int, float)) and row["v"] > 0
     ]
 
     old_treasury = {row["date"]: row.get("balance_btc") for row in previous.get("datasets", {}).get("treasury_balance", [])}
@@ -73,7 +107,10 @@ def main() -> None:
 
     datasets = {
         "etf_balance": merge(previous.get("datasets", {}).get("etf_balance", []), etf_rows),
+        "etf_balance_usd": merge(previous.get("datasets", {}).get("etf_balance_usd", []), etf_usd_rows),
         "treasury_balance": merge(previous.get("datasets", {}).get("treasury_balance", []), treasury_rows),
+        "treasury_balance_usd": merge(previous.get("datasets", {}).get("treasury_balance_usd", []), treasury_usd_rows),
+        "circulating_supply": merge(previous.get("datasets", {}).get("circulating_supply", []), circulating_supply_rows),
         "issuance": merge(previous.get("datasets", {}).get("issuance", []), issuance_rows),
     }
     coverage = {}
@@ -89,7 +126,10 @@ def main() -> None:
         "revision_log": revisions,
         "methodology": {
             "etf": "Glassnode US Spot ETF Balances total; complete synchronized snapshots only.",
+            "etf_usd": "Glassnode US Spot ETF Balances total in USD; complete synchronized snapshots only; not official AUM.",
             "treasury": "Glassnode Treasury Balances (Companies) o.aggregated; public-reporting based, not wallet-observed.",
+            "treasury_usd": "Glassnode Treasury Balances (Companies) o.aggregated in USD; used directly without BTC-price conversion.",
+            "circulating_supply": "Glassnode Current Supply in native BTC; exact-date observations only for institutional supply shares.",
             "issuance": "Glassnode Issuance daily 24h amount in native BTC; no differencing applied.",
             "overlap": "Company treasury reporting and US Spot ETF fund balances are separate reporting categories; no identified product-level overlap. Coverage changes remain a limitation.",
         },

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BTC Supply & Demand</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="supply-demand.css"></head>
+<body><main class="sd-page">
+  <nav class="site-nav" aria-label="Analytics navigation"><a href="index.html">URPD Analytics</a><a href="etf.html">ETF Analytics</a><a href="valuation.html">Valuation Analytics</a><a class="active" href="supply-demand.html">Supply &amp; Demand</a></nav>
+  <header class="sd-header"><div><h1>Supply &amp; Demand <span>| BTC 供需动态</span></h1><p>Glassnode · ETF + Corporate Treasury − BTC Issuance</p></div><div class="range-picker"><label>From<input id="sdStart" type="date"></label><span>—</span><label>To<input id="sdEnd" type="date"></label></div></header>
+  <div class="sd-meta"><span id="sdRetrieved">数据获取时间 —</span><span id="sdCoverage">数据覆盖 —</span></div>
+  <p id="sdWarning" class="sd-warning" hidden></p><p id="sdEffective" class="sd-effective">有效计算区间 —</p>
+  <section class="sd-kpis" aria-label="Supply and demand snapshot">
+    <article class="primary"><small>BTC Net Absorption | BTC 净吸收</small><strong id="sdNet">N/A</strong><span>ETF + Treasury − Issuance</span></article>
+    <article><small>ETF Holdings Change | ETF 增减持</small><strong id="sdEtf">N/A</strong><span id="sdEtfDates">所选区间持仓变化</span></article>
+    <article><small>Treasury Holdings Change | 企业财库增减持</small><strong id="sdTreasury">N/A</strong><span id="sdTreasuryDates">所选区间持仓变化</span></article>
+    <article><small>BTC Issuance | BTC 新增发行</small><strong id="sdIssuance">N/A</strong><span id="sdIssuanceDates">所选区间新增发行</span></article>
+  </section>
+  <section class="sd-chart-section" aria-labelledby="sdChartTitle">
+    <div class="sd-chart-heading"><div><h2 id="sdChartTitle">BTC Supply &amp; Demand Breakdown <span>| BTC 供需结构</span></h2><p>滚动窗口视图；顶部 KPI 始终代表完整所选区间。</p></div><div id="sdAggregation" class="sd-aggregation"><button class="active" data-days="1">Daily</button><button data-days="7">7D</button><button data-days="30">30D</button></div></div>
+    <div id="sdLegend" class="sd-legend"><button data-series="etf"><i class="etf-key"></i>ETF Change</button><button data-series="treasury"><i class="treasury-key"></i>Treasury Change</button><button data-series="issuance"><i class="issuance-key"></i>BTC Issuance</button><button data-series="net"><i class="net-key"></i>Net Absorption</button></div>
+    <p id="sdChartEmpty" class="sd-empty" hidden>所选区间没有完整的同步数据点。</p>
+    <div id="sdChartWrap"><svg id="sdChart" role="img" aria-label="BTC supply and demand breakdown"></svg><div id="sdTooltip"></div></div>
+  </section>
+  <footer class="sd-method"><b>Methodology</b><span>Net Absorption 是 ETF 与企业财库报告持仓变化相对新增发行量的有限代理，不代表全市场净买入或资金流。企业财库数据来自公开披露，变动日期不等同于交易日期；Issuance 是新增供应，不代表矿工卖出。公司财库与美国现货 ETF 属于独立报告类别，当前未发现产品级重复，但覆盖范围变化仍可能造成历史修订。</span></footer>
+</main><script src="supply-demand-data.js"></script><script src="supply-demand-core.js"></script><script src="supply-demand-app.js"></script></body></html>

@@ -30,6 +30,7 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch and merge URPD history
+        if: github.event_name != 'push'
         env:
           GLASSNODE_API_KEY: ${{ secrets.GLASSNODE_API_KEY }}
         run: |
@@ -90,6 +91,7 @@ jobs:
           PY
 
       - name: Fetch and merge ETF history
+        if: github.event_name != 'push'
         env:
           GLASSNODE_API_KEY: ${{ secrets.GLASSNODE_API_KEY }}
         run: |
@@ -98,20 +100,30 @@ jobs:
           python scripts/update_etf_data.py
 
       - name: Fetch and merge valuation history
+        if: github.event_name != 'push'
         env:
           GLASSNODE_API_KEY: ${{ secrets.GLASSNODE_API_KEY }}
         run: |
           sleep 20
           python scripts/update_valuation_data.py
 
-      - name: Commit updated data
+      - name: Fetch and merge supply-demand history
+        if: github.event_name != 'push'
+        env:
+          GLASSNODE_API_KEY: ${{ secrets.GLASSNODE_API_KEY }}
         run: |
-          if git diff --quiet -- utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js; then
+          sleep 20
+          python scripts/update_supply_demand_data.py
+
+      - name: Commit updated data
+        if: github.event_name != 'push'
+        run: |
+          if git diff --quiet -- utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js supply-demand-data.json supply-demand-data.js; then
             echo "No data changes to commit"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js
+            git add utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js supply-demand-data.json supply-demand-data.js
             git commit -m "Update daily on-chain data"
             if ! git push; then
               echo "::warning::Data commit push was skipped because main advanced concurrently; deployment will continue with the freshly fetched artifact."

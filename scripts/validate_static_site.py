@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
-for page in ('index.html','etf.html','valuation.html'):
+for page in ('index.html','etf.html','valuation.html','supply-demand.html'):
     text=(root/page).read_text(encoding='utf-8')
     for ref in re.findall(r'(?:src|href)="([^"]+)"',text):
         if ref.startswith(('http:','https:','#')):
@@ -23,4 +23,9 @@ if not {'btc_price','sth_realized_price','matched'}.issubset(valuation.get('data
     raise SystemExit('Valuation data schema is incomplete')
 if 'window.VALUATION_DATA=' not in (root/'valuation-data.js').read_text(encoding='utf-8'):
     raise SystemExit('Valuation browser data wrapper is invalid')
-print('Static production validation passed: all three pages, assets, ETF data, and valuation data')
+supply_demand=json.loads((root/'supply-demand-data.json').read_text(encoding='utf-8'))
+if not {'etf_balance','treasury_balance','issuance'}.issubset(supply_demand.get('datasets',{})):
+    raise SystemExit('Supply-demand data schema is incomplete')
+if 'window.SUPPLY_DEMAND_DATA=' not in (root/'supply-demand-data.js').read_text(encoding='utf-8'):
+    raise SystemExit('Supply-demand browser data wrapper is invalid')
+print('Static production validation passed: all four pages and data bundles')

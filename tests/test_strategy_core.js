@@ -36,7 +36,15 @@ assert.equal(core.defaultMode('2026-01-01','2026-03-31'),'events');
 assert.equal(core.defaultMode('2026-01-01','2026-12-31'),'weekly');
 assert.equal(core.defaultMode('2025-01-01','2026-12-31'),'monthly');
 assert.equal(core.periodMetrics(rows,'2025-01-01','2025-12-31',incomplete).valid,false,'uncovered empty history must be N/A');
+assert.equal(core.periodMetrics(rows,'2026-01-20','2026-01-31',{start:'2026-01-05',end:'2026-02-02',history_complete:false}).purchased,0,'covered gaps are valid zero-purchase periods');
 assert.equal(core.latestHolding(rows,'2026-01-18').btc_holding,500075);
+
+const coverage={start:'2025-01-06',end:'2026-11-30'};
+assert.deepEqual(core.presetRange('all',coverage),coverage);
+assert.deepEqual(core.presetRange('3m',coverage),{start:'2026-09-01',end:'2026-11-30'});
+assert.deepEqual(core.presetRange('6m',coverage),{start:'2026-06-01',end:'2026-11-30'});
+assert.deepEqual(core.presetRange('1y',coverage),{start:'2025-12-01',end:'2026-11-30'});
+assert.deepEqual(core.presetRange('ytd',coverage),{start:'2026-01-01',end:'2026-11-30'});
 
 const purchaseDomain=core.domains(events,{purchases:true,holdings:false}).purchases;
 assert.ok(purchaseDomain[0]<0&&purchaseDomain[1]>75,'purchase domain must include zero and signed values');

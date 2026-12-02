@@ -8,12 +8,12 @@
   function calculateBetween(m,baselineDate,endDate){
     if(!baselineDate||!endDate||baselineDate>=endDate||!m.etf.has(baselineDate)||!m.etf.has(endDate)||!m.treasury.has(baselineDate)||!m.treasury.has(endDate))return{valid:false,reason:'missing-synchronized-snapshots',baselineDate,endDate};
     const issuance=issuanceSum(m,baselineDate,endDate);if(!issuance.valid)return{valid:false,reason:'incomplete-issuance',baselineDate,endDate,missingIssuanceDate:issuance.missing};
-    const etfChange=m.etf.get(endDate)-m.etf.get(baselineDate),treasuryChange=m.treasury.get(endDate)-m.treasury.get(baselineDate),netAbsorption=etfChange+treasuryChange-issuance.total;
-    return{valid:true,baselineDate,effectiveStart:addDays(baselineDate,1),endDate,etfChange,treasuryChange,issuance:issuance.total,netAbsorption,observations:issuance.count};
+    const etfChange=m.etf.get(endDate)-m.etf.get(baselineDate),treasuryChange=m.treasury.get(endDate)-m.treasury.get(baselineDate),netSupply=issuance.total-etfChange-treasuryChange;
+    return{valid:true,baselineDate,effectiveStart:addDays(baselineDate,1),endDate,etfChange,treasuryChange,issuance:issuance.total,netSupply,observations:issuance.count};
   }
   function periodMetrics(data,startDate,endDate){const m=maps(data),common=commonDates(m),baseline=[...common].reverse().find(d=>d<startDate),end=[...common].reverse().find(d=>d<=endDate),result=calculateBetween(m,baseline,end);return{...result,requestedStart:startDate,requestedEnd:endDate,availableStart:common[0]||null,availableEnd:common.at(-1)||null}}
   function rollingSeries(data,startDate,endDate,days){const m=maps(data),common=commonDates(m),rows=[];common.filter(date=>date>=startDate&&date<=endDate).forEach(end=>{const baseline=addDays(end,-days),result=calculateBetween(m,baseline,end);rows.push({...result,date:end,windowStart:addDays(baseline,1),windowEnd:end,days})});return rows}
-  function domain(rows,visible){const values=[0];rows.filter(r=>r.valid).forEach(r=>{if(visible.etf)values.push(r.etfChange);if(visible.treasury)values.push(r.treasuryChange);if(visible.issuance)values.push(-r.issuance);if(visible.net)values.push(r.netAbsorption)});let min=Math.min(...values),max=Math.max(...values),span=max-min||1,pad=span*.1;return[min-pad,max+pad]}
+  function domain(rows,visible){const values=[0];rows.filter(r=>r.valid).forEach(r=>{if(visible.etf)values.push(r.etfChange);if(visible.treasury)values.push(r.treasuryChange);if(visible.issuance)values.push(-r.issuance);if(visible.net)values.push(r.netSupply)});let min=Math.min(...values),max=Math.max(...values),span=max-min||1,pad=span*.1;return[min-pad,max+pad]}
   function valueMap(rows,field,complete=false){return new Map(ordered(rows).filter(row=>(!complete||row.complete)&&finite(row[field])).map(row=>[row.date,Number(row[field])]))}
   function institutionalCategory(nativeRows,usdRows,supplyRows,endDate,nativeField,complete=false){
     const native=valueMap(nativeRows,nativeField,complete),usd=valueMap(usdRows,'balance_usd',complete),supply=valueMap(supplyRows,'supply_btc');

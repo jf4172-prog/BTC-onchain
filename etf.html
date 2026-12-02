@@ -39,6 +39,12 @@
       <div class="section-heading"><div><h2 id="shareTitle">USD Balance Market Share <span>| USD Balance 市占率</span></h2><p id="shareCutoff" class="cutoff">USD Balance Market Share · 数据截至 —</p></div><p id="shareEffective" class="effective-date"></p></div>
       <p class="method-label">Glassnode USD Balance，并非官方 Net Assets / AUM。</p>
       <p id="shareWarning" class="module-warning" hidden></p>
+      <div id="tierCards" class="tier-cards" aria-label="Tier market shares">
+        <article data-tier-card="tier1"><small>Tier 1 Market Share</small><strong id="tier1Share">N/A</strong><span>Change <b id="tier1Change">N/A</b></span></article>
+        <article data-tier-card="tier2"><small>Tier 2 Market Share</small><strong id="tier2Share">N/A</strong><span>Change <b id="tier2Change">N/A</b></span></article>
+        <article data-tier-card="tier3"><small>Tier 3 Market Share</small><strong id="tier3Share">N/A</strong><span>Change <b id="tier3Change">N/A</b></span></article>
+      </div>
+      <div id="tierShareBar" class="tier-share-bar" aria-label="Tier market share distribution" hidden><i data-tier-segment="tier1"></i><i data-tier-segment="tier2"></i><i data-tier-segment="tier3"></i></div>
       <div class="svg-wrap ranking-wrap"><svg id="shareChart" role="img" aria-label="ETF USD balance market share ranking"></svg><div id="shareTooltip" class="etf-tooltip"></div></div>
       <div class="table-wrap"><table><thead><tr><th>ETF</th><th>Start Share</th><th>End Share</th><th>Change (pp)</th><th>End USD Balance</th></tr></thead><tbody id="shareTable"></tbody></table></div>
     </section>

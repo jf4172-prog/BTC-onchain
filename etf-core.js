@@ -80,6 +80,22 @@
     }).sort((a,b)=>(b.endShare??-Infinity)-(a.endShare??-Infinity));
     return{...selection,rows:result,startTotal,endTotal,productReportingDates:dates,endReconciliation:reconciliation(selection.end)};
   }
+  function classifyTier(ticker){
+    if(['IBIT','FBTC','GBTC','BTC'].includes(ticker))return'tier1';
+    if(['BITB','ARKB','HODL'].includes(ticker))return'tier2';
+    return'tier3';
+  }
+  function tierMarketShares(marketShareResult){
+    const rows=marketShareResult?.rows||[],missing=rows.filter(row=>row.startShare===null||row.endShare===null).map(row=>row.ticker);
+    const valid=Boolean(marketShareResult?.valid&&rows.length&&!missing.length);
+    const tiers=['tier1','tier2','tier3'].map((key,index)=>{
+      const members=rows.filter(row=>classifyTier(row.ticker)===key),tickers=members.map(row=>row.ticker).sort();
+      if(!valid)return{key,label:`Tier ${index+1}`,tickers,startShare:null,endShare:null,changePp:null};
+      const startShare=members.reduce((sum,row)=>sum+row.startShare,0),endShare=members.reduce((sum,row)=>sum+row.endShare,0);
+      return{key,label:`Tier ${index+1}`,tickers,startShare,endShare,changePp:endShare-startShare};
+    });
+    return{valid,missing,tiers,startTotal:valid?tiers.reduce((sum,tier)=>sum+tier.startShare,0):null,endTotal:valid?tiers.reduce((sum,tier)=>sum+tier.endShare,0):null};
+  }
   function researchSummary(flow,holdings,shares){
     const lines=[];
     if(flow.series.length)lines.push(`所选区间 BTC 现货 ETF 整体${flow.total>=0?'净流入':'净流出'}。`);
@@ -89,5 +105,5 @@
     if(comparableShares.length){const max=[...comparableShares].sort((a,b)=>b.changePp-a.changePp)[0],min=[...comparableShares].sort((a,b)=>a.changePp-b.changePp)[0];if(max.changePp>0)lines.push(`${max.ticker} 的 USD Balance 市占率提升最多。`);if(min.changePp<0)lines.push(`${min.ticker} 的 USD Balance 市占率下降最多。`)}
     return lines.join('');
   }
-  return{isTradingDate,latestDate,productReportingDates,completeSnapshots,selectSnapshotPair,selectFlows,holdingsChanges,reconciliation,marketShares,researchSummary};
+  return{isTradingDate,latestDate,productReportingDates,completeSnapshots,selectSnapshotPair,selectFlows,holdingsChanges,reconciliation,marketShares,classifyTier,tierMarketShares,researchSummary};
 });

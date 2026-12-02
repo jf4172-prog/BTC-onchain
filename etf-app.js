@@ -49,16 +49,20 @@
     const rows=[...result.rows].sort((a,b)=>(b[holdingsSort]??-Infinity)-(a[holdingsSort]??-Infinity));$('holdingsTable').innerHTML=rows.map(row=>`<tr><td>${row.ticker}</td><td>${fmtBtc(row.start)}</td><td>${fmtBtc(row.end)}</td><td class="${row.change>=0?'positive-value':'negative-value'}">${signedBtc(row.change)}</td><td>${fmtPct(row.changePct)}</td></tr>`).join('')||'<tr><td colspan="5">N/A</td></tr>';
   }
   function tableShares(result){$('shareTable').innerHTML=result.rows.map(row=>`<tr><td>${row.ticker}</td><td>${fmtPct(row.startShare)}</td><td>${fmtPct(row.endShare)}</td><td class="${row.changePp>=0?'positive-value':'negative-value'}">${fmtPp(row.changePp)}</td><td>${fmtUsd(row.endBalance)}</td></tr>`).join('')||'<tr><td colspan="5">N/A</td></tr>'}
+  function renderTierShares(result){
+    result.tiers.forEach(tier=>{const share=$(`${tier.key}Share`),change=$(`${tier.key}Change`),card=document.querySelector(`[data-tier-card="${tier.key}"]`),segment=document.querySelector(`[data-tier-segment="${tier.key}"]`);share.textContent=fmtPct(tier.endShare);change.textContent=fmtPp(tier.changePp);change.className=tier.changePp===null?'':tier.changePp>=0?'positive-value':'negative-value';card.title=tier.tickers.length?tier.tickers.join(', '):'No eligible products';segment.style.width=result.valid?`${tier.endShare}%`:'0%'});
+    $('tierShareBar').hidden=!result.valid;
+  }
   function partialNotice(result,label,end){if(!result.cutoff)return `${label} 暂无完整同步数据。`;if(result.incomplete)return `选择结束日 ${end} 晚于完整数据截止 ${result.cutoff}；仅展示截止日以内的完整数据，不补零、不估算。`;return result.valid===false?'所选区间缺少可比较的完整同步快照。':''}
 
   function render(){
     let start=startInput.value,end=endInput.value;if(start>end){[start,end]=[end,start];startInput.value=start;endInput.value=end}
-    const flow=core.selectFlows(data.net_flows,data.btc_price,start,end),holdings=core.holdingsChanges(data.holdings_native,start,end),shares=core.marketShares(data.balances_usd,start,end);
+    const flow=core.selectFlows(data.net_flows,data.btc_price,start,end),holdings=core.holdingsChanges(data.holdings_native,start,end),shares=core.marketShares(data.balances_usd,start,end),tiers=core.tierMarketShares(shares);
     $('flowCutoff').textContent=`ETF Net Flow · 数据截至 ${flow.cutoff||'N/A'}`;$('holdingsCutoff').textContent=`BTC Holdings · 数据截至 ${holdings.cutoff||'N/A'}`;$('shareCutoff').textContent=`USD Balance Market Share · 数据截至 ${shares.cutoff||'N/A'}`;
     $('flowEffective').textContent=flow.effectiveStart?`有效区间 ${flow.effectiveStart} → ${flow.effectiveEnd}`:'有效区间 N/A';$('holdingsEffective').textContent=holdings.valid?`同步快照 ${holdings.baseline.date} → ${holdings.end.date}`:'同步快照 N/A';$('shareEffective').textContent=shares.valid?`同步快照 ${shares.baseline.date} → ${shares.end.date}`:'同步快照 N/A';
-    warning('flowWarning',flow.incomplete?`选择结束日 ${end} 晚于流量数据截止 ${flow.cutoff}；区间合计仅覆盖已完整报告的交易日。`:'');warning('holdingsWarning',partialNotice(holdings,'BTC Holdings',end));warning('shareWarning',partialNotice(shares,'USD Balance',end));
+    warning('flowWarning',flow.incomplete?`选择结束日 ${end} 晚于流量数据截止 ${flow.cutoff}；区间合计仅覆盖已完整报告的交易日。`:'');warning('holdingsWarning',partialNotice(holdings,'BTC Holdings',end));const shareNotices=[partialNotice(shares,'USD Balance',end),!tiers.valid&&tiers.missing.length?`Tier 聚合暂不可用：${tiers.missing.join(', ')} 缺少同步起止值。`:null].filter(Boolean);warning('shareWarning',shareNotices.join(' '));
     $('netFlowKpi').textContent=flow.series.length?signedUsd(flow.total):'N/A';$('flowDaysKpi').textContent=flow.series.length?`${flow.inflowDays} / ${flow.outflowDays}`:'N/A';$('flowAssetsKpi').textContent=shares.valid?fmtUsd(shares.endTotal):'N/A';
-    drawFlow(flow);drawDiverging(holdings.rows);drawShares(shares.rows);tableHoldings(holdings);tableShares(shares);$('researchSummary').textContent=core.researchSummary(flow,holdings,shares)||'当前区间数据不足，无法生成可靠观察。';
+    drawFlow(flow);drawDiverging(holdings.rows);drawShares(shares.rows);tableHoldings(holdings);tableShares(shares);renderTierShares(tiers);$('researchSummary').textContent=core.researchSummary(flow,holdings,shares)||'当前区间数据不足，无法生成可靠观察。';
   }
   [startInput,endInput].forEach(input=>input.addEventListener('change',render));document.querySelectorAll('[data-holdings-sort]').forEach(button=>button.addEventListener('click',()=>{holdingsSort=button.dataset.holdingsSort;render()}));window.addEventListener('resize',render);render();
 })();

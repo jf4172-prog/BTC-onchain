@@ -1,4 +1,4 @@
-name: Daily URPD update and deploy
+name: Investment Dashboard · Crypto update and Pages
 
 on:
   push:
@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -134,9 +136,13 @@ jobs:
             git add utxo.json utxo.js etf-data.json etf-data.js valuation-data.json valuation-data.js supply-demand-data.json supply-demand-data.js strategy-data.json strategy-data.js
             git commit -m "Update daily on-chain data"
             if ! git push; then
-              echo "::warning::Data commit push was skipped because main advanced concurrently; deployment will continue with the freshly fetched artifact."
+              git pull --rebase origin main
+              git push origin HEAD:main
             fi
           fi
+
+      - name: Validate unified site and assemble public files
+        run: python scripts/build_site.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -144,7 +150,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
 
   deploy:
     needs: update-and-build

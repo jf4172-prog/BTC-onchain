@@ -41,3 +41,10 @@
 #insights>small{display:block;margin-top:10px}
 .snapshot button.note-link{color:#984300;padding:2px 6px;border-color:#f2daca}
 @media(max-width:560px){.watch-toolbar .range-controls{flex-wrap:wrap}.watch-toolbar .range-controls button{font-size:12px;padding:7px 3px;white-space:nowrap}.note-bar h2{width:100%}}
+
+.note-intro{border-left:3px solid #ec8826;background:#fff7ec;padding:14px 18px;font-size:15px;line-height:1.8;margin-bottom:12px}
+.note-intro b{font-size:13px;color:#994700}
+.note-intro p{margin:4px 0}
+.note-card .note-summary{font-size:15px}
+.note-card .note-source{padding:12px;background:#f5f6f7;color:#525252}
+#watchCoverage{font-size:12px;color:#707070}

@@ -5,11 +5,12 @@
 <div class="watch-meta"><div id="watchUpdated"></div><button id="watchRefresh" title="Reload the latest published data">Reload Data</button> UTC+8</div></div>
 <p id="watchWarning" class="module-warning" hidden></p>
 <h2>Latest Macro Data</h2>
-<div class="table-wrap"><table class="snapshot"><thead><tr><th>Indicator</th><th>Latest</th><th>Previous</th><th>Change</th><th>Period</th><th>Released</th><th>Next Release</th></tr></thead><tbody id="snapshot"></tbody></table></div>
-<div class="watch-toolbar"><h2>Economic Calendar</h2><div class="range-controls"><button class="active" data-watch-range="This Week">This Week</button><button data-watch-range="This Month">This Month</button><button data-watch-range="Upcoming">Upcoming</button></div><label class="impact-toggle"><input id="impactOnly" type="checkbox"> High Impact Only</label>
+<div class="table-wrap"><table class="snapshot"><thead><tr><th>Indicator</th><th>Latest</th><th>Previous</th><th>Change</th><th>Period</th><th>Released</th><th>Next Release</th><th>解读</th></tr></thead><tbody id="snapshot"></tbody></table></div>
+<div class="watch-toolbar"><h2>Economic Calendar</h2><div class="range-controls"><button class="active" data-watch-range="This Week">This Week</button><button data-watch-range="This Month">This Month</button><button data-watch-range="Upcoming">Upcoming</button><button data-watch-range="Insights">有解读</button></div><label class="impact-toggle"><input id="impactOnly" type="checkbox"> High Impact Only</label>
 <button id="back" aria-label="Earlier events">‹</button><button id="forward" aria-label="Later events">›</button></div>
 <div id="watchTimeline" class="watch-timeline"></div><div id="watchHint"></div>
-<div id="watchDetail" class="watch-detail"></div></section>
+<div id="watchDetail" class="watch-detail"></div>
+<section id="insights" lang="zh" hidden aria-label="作者观点"></section></section>
 <header class="macro-header"><div><p class="eyebrow">MACRO · 02</p><h1>Market Overview</h1><p>Daily cross-asset price performance</p></div><button id="refreshButton" type="button" title="Reload the latest published data">Reload Data</button></header>
 <div class="data-meta"><span id="updateMeta">Data update —</span><span id="statusMeta">FRED · Published Observations</span></div><p id="moduleWarning" class="module-warning" hidden></p>
 <section class="macro-section"><div class="section-heading"><div><h2>Asset Performance</h2><p>Returns use each asset's latest published observation.</p></div></div><div class="table-wrap"><table class="performance-table"><thead><tr><th>Asset</th><th>Price</th><th>1D</th><th>1W</th><th>1M</th><th>YTD</th></tr></thead><tbody id="performanceBody"></tbody></table></div></section>
